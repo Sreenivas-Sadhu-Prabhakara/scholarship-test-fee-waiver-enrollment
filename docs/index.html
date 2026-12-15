@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Scholarship Test to Fee Waiver &amp; Enrolment Engine · Open MSME</title>
+<meta name="description" content="A free, single-binary tool for coaching centres running a scholarship-cum-admission test: configure the paper and the rank bands, rank the candidates under a published tie rule, assign each band's fee waiver, and enrol a scorer with the agreed fee locked onto an append-only record that is never recomputed.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Scholarship Test &amp; Fee Waiver <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Test-prep coaching · India</p>
+    <h1>Scholarship test to fee waiver and enrolment</h1>
+    <p class="lede">A coaching centre's scholarship test assigns money to children by rank. That makes fairness and immutability the engineering. This tool ranks candidates under a tie rule you publish before the test, refuses a band set that contradicts itself, and locks the agreed fee onto an append-only record that nothing afterwards can recompute.</p>
+    <div class="who">
+      <span class="pill">Test-prep coaching centres running acquisition tests</span>
+      <span class="pill reg">Fee locked at enrolment · never recomputed</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>The problem</h2>
+    <p>A branded scholarship-cum-admission test is how a test-prep centre fills a batch. Advertise it, sit two hundred children on a Sunday, mark the papers, publish a merit list, and offer each rank band a slab of the course fee. Then convert the scorers into enrolments before a competitor does.</p>
+    <p>The scramble is in the middle. Marks arrive on paper, ranks are worked out in a spreadsheet, slabs are applied by hand, and the fee a family is quoted on Tuesday is whatever the current version of the slab sheet said at the moment somebody looked at it. Three things go wrong, and all three go wrong quietly.</p>
+
+    <h2>What this tool is built around</h2>
+
+    <h3>1. The agreed fee is locked at enrolment</h3>
+    <p>When a candidate is enrolled, the <em>whole</em> decision is snapshotted onto the record: score, rank, tie note, band, waiver percentage, full course fee, waiver amount, amount payable, and the version and fingerprint of the rulebook that produced them. Nothing in this tool ever recomputes it.</p>
+    <p>Change your rank bands in March and April's candidates are offered the new slabs. January's family still owes exactly what it agreed to, to the paisa. The tool will show you, beside the agreed figure, what the same candidate would be offered under today's rules — and it will not act on it. Changing an agreed fee takes a deliberate correction with a reason, and the original stays on the record next to it.</p>
+    <p><strong>Recomputing a fee from current settings would retroactively alter something a family already agreed to.</strong> It is the worst bug this tool could have, and the test suite holds it shut: enrol a candidate, rewrite the bands, drop the course fee, re-key the candidate's marks — the agreed fee does not move.</p>
+
+    <h3>2. Ties at a band boundary are resolved by a published rule</h3>
+    <p>With two hundred candidates on a two-hundred-mark paper, ties are certain, and some of them will straddle a cut-off. Two children on the same score, one at rank 10 and one at rank 11, with a 75 per cent waiver on one side of the line and 50 on the other: that is a ₹9,625 difference decided by nothing at all, unless somebody decided it in advance.</p>
+    <p>So the tie rule is configuration, not an accident of sorting. An ordered list of tie-breakers — higher mark in a named section, fewer wrong answers, earlier hand-in, older or younger candidate — and then one rule for candidates still exactly level after all of them:</p>
+    <ul>
+      <li><strong>share the highest rank the group could take</strong> (1, 2, 2, 4) — a boundary tie puts <em>all</em> of them in the better band;</li>
+      <li><strong>share the lowest rank the group could take</strong> (1, 3, 3, 4) — a boundary tie puts all of them in the lower band.</li>
+    </ul>
+    <p>Either way the tied candidates get the <em>same</em> answer. There is no third option, and in particular there is no "whatever order the papers happened to be keyed in". The rule is rendered into a paragraph you can put on a notice board, shown in the interface, and printed on every candidate's explanation. The tests cover a tie exactly on a boundary, a tie spanning three candidates, each tie-breaker in turn, and the same candidate set ranked fifty times in shuffled order producing byte-identical output.</p>
+
+    <h3>3. The band configuration is validated, not trusted</h3>
+    <p>A band set is the thing that decides a child's fee, so it is checked the moment it is saved rather than the day somebody lands in the hole. Each of these is <strong>refused</strong>, with a reason naming the rank where it goes wrong:</p>
+    <pre>bands "Band A" (ranks 1–10) and "Band B" (ranks 10–25) overlap at rank 10:
+  a rank in two bands has two different fees
+
+ranks 11–19 fall between band "Band A" (ranks 1–10) and band "Band B" (ranks 20–25):
+  rank bands have to be contiguous, with no gap
+
+band "Band A" starts at rank 0: ranks start at 1, so there is no rank 0 for a band to cover
+
+band "Band A" has a waiver of 120%: a waiver cannot be more than 100% of the fee</pre>
+    <p>And the case the whole catalogue is wary of: a candidate whose rank falls in <strong>no</strong> configured band. That candidate is not given a nought-per-cent waiver. There is no default band and there never will be, because reporting the tool's silence as the centre's decision is how a family ends up being quoted a number nobody chose. Instead the merit row, the band summary, the problems panel, the enrolment preview and the explanation all say the same thing, and the enrolment is refused:</p>
+    <pre>Rank 7 falls in no configured rank band — the bands cover ranks 1 to 6.
+No waiver has been decided for this candidate, and this tool will not assume one.
+Add a band that covers rank 7, or record the centre's decision for this candidate
+another way.</pre>
+    <p>If everybody past rank 100 should pay the full fee, that is a band at 0 per cent — an explicit decision, typed in by a person.</p>
+
+    <h2>Every waiver decision shows its basis</h2>
+    <p>The tool has to make a waiver explainable to the student, not only to the centre. Every decision carries its own reasoning, and the interface prints it as a sheet a family can check:</p>
+    <pre>Roll number SCH-0007                              ₹9,625.00 payable
+
+- Scored 173 out of 200 in Shikhar Scholarship cum Admission Test 2027,
+  held on 2026-11-15.
+- Placed at rank 7 of 124 candidates on the merit list.
+- Level on 173 marks with SCH-0041 after every configured tie-breaker, so they
+  share rank 7 — candidates still level share the highest rank the group could
+  take, so a tie across a band boundary puts all of them in the higher band.
+- Rank 7 is in band "Band A" (ranks 1–10), which carries a waiver of 75% of the
+  course fee.
+- Full course fee ₹38,500.00 − waiver ₹28,875.00 = ₹9,625.00 payable.
+- The waiver is rounded half-up to the nearest paisa, and the payable fee is the
+  full fee minus that waiver — so waiver plus payable always equals the full fee
+  exactly, to the paisa. Half-up rounds in the student's favour.
+- Decided under test configuration version 3 (fingerprint a2440bad03f899a7).</pre>
+
+    <h2>Money</h2>
+    <p>Every amount in this tool is a whole number of paise in a 64-bit integer, and every field that holds one says so in its name. There is no <code>float64</code> anywhere near a fee. Waivers are held in <strong>basis points</strong> — hundredths of a per cent — so a centre advertising "37.5% off" gets exactly that rather than something a whole-number percent has rounded.</p>
+    <p>A percentage waiver on an odd fee is where rounding shows, so the rounding is stated and tested: <strong>the waiver is rounded half-up to the nearest paisa, and the amount payable is the full fee minus that waiver.</strong> The payable amount is a subtraction and never a second rounding, so the two parts always add back to the whole — tested across every fee from one paisa to ₹20 at every waiver percentage in the range. Half-up rounds in the student's favour.</p>
+
+    <h2>The register is append-only</h2>
+    <p>Enrolments and fee receipts are a record of money assigned to children, not rows in a spreadsheet. There is no edit path and no delete path anywhere in the tool.</p>
+    <ul>
+      <li>A mistake is corrected by a <strong>new</strong> entry that names the one it supersedes and says why. Both stay in the file and both are shown, the superseded one struck through with the reason beside it.</li>
+      <li>Balances are <strong>derived by replaying the entries</strong> on every read. There is no stored running total that could drift away from them.</li>
+      <li>Every entry carries two dates, never conflated: <em>recorded at</em>, set from the machine's clock and not editable, and <em>happened on</em>, the day the operator says it happened. A payment received last Tuesday and keyed in today is last Tuesday.</li>
+      <li>An entry that has already been corrected cannot be corrected again — correct the correction, so the trail stays a chain rather than a fork nobody can read.</li>
+    </ul>
+    <p>The tool does <strong>not</strong> claim to be tamper-evident, and does not use the phrase. The rulebook fingerprint is a plain SHA-256 of the rules that decide a fee, there so you can tell two rulebooks apart; it says nothing about whether the file has been edited by hand.</p>
+
+    <h2>Personal data about minors</h2>
+    <p>Everything this tool holds — names, classes, dates of birth, guardians' contact numbers, marks, and the fees agreed with families — is personal data about children, and it lives in one JSON file on one machine.</p>
+    <div class="featgrid">
+      <div class="feat">
+        <h3>Owner-only, and that is the access control</h3>
+        <p>The file is written with 0600 permissions. It can be read by the user account that runs the tool, and by anyone with administrator access to that machine or its backups — nobody else. There is no login inside the tool, so the file's permissions and the machine's are the whole of it.</p>
+      </div>
+      <div class="feat">
+        <h3>Names are off by default</h3>
+        <p>Every list, merit sheet and explanation shows roll numbers until somebody deliberately turns names on. A merit list is the sheet in a coaching centre most likely to be photographed and forwarded.</p>
+      </div>
+      <div class="feat">
+        <h3>No identifier in a file name</h3>
+        <p>Exports are always <code>merit-list.csv</code>, <code>merit-list-with-names.csv</code> and <code>fee-ledger.csv</code>. No roll number and no name ever appears in a downloaded file's name.</p>
+      </div>
+      <div class="feat">
+        <h3>Nothing is logged</h3>
+        <p>The tool's entire output is four startup lines: the address, the data file path, and that it is offline. No candidate, no mark and no amount is ever written to a log.</p>
+      </div>
+      <div class="feat">
+        <h3>No outbound call of any kind</h3>
+        <p>No account, no telemetry, no analytics, no update check, no third-party script or font. The interface is embedded in the binary and the tool binds to the loopback address.</p>
+      </div>
+      <div class="feat">
+        <h3>No messages, ever</h3>
+        <p>There is no SMS, no WhatsApp, no email and no call-list export in this tool. It ranks, prices and records; contacting families is the centre's own business done its own way.</p>
+      </div>
+    </div>
+
+    <h2>What else it does</h2>
+    <div class="featgrid">
+      <div class="feat">
+        <h3>Per-section mark entry</h3>
+        <p>Marks are keyed in section by section, validated against what each section is worth. A mark for a section the paper does not have, or above its maximum, is refused rather than silently inflating a total.</p>
+      </div>
+      <div class="feat">
+        <h3>Part-marked papers are not ranked</h3>
+        <p>A paper with any section still blank is kept off the merit list and named, with the missing section. Ranking it on a partial total would put it below where it belongs and quietly cost the child a band.</p>
+      </div>
+      <div class="feat">
+        <h3>Absentees are accounted for</h3>
+        <p>A candidate marked absent is kept off the list and shown separately — and appears on the exported sheet, marked absent, so a sheet of 120 rows for 124 candidates is never a silent four.</p>
+      </div>
+      <div class="feat">
+        <h3>Tie-breakers with no data are flagged</h3>
+        <p>A blank wrong-answer count is indistinguishable from a genuine nought. If the tie rule uses a figure that some candidates do not have, the tool says so by roll number rather than ranking them ahead without telling anybody.</p>
+      </div>
+      <div class="feat">
+        <h3>Receipts and what is still owed</h3>
+        <p>Payments are appended against an enrolment and the balance is the agreed fee less the live receipts, worked out again on every read. An overpayment is flagged, not hidden.</p>
+      </div>
+      <div class="feat">
+        <h3>The band set as a budget</h3>
+        <p>How many candidates landed in each band and what that band costs in waived fee across the whole list — the number a centre needs before it publishes a generous slab.</p>
+      </div>
+      <div class="feat">
+        <h3>Divergence, flagged not applied</h3>
+        <p>Re-key a mark or rewrite the bands after somebody has enrolled and the tool names every enrolment that was priced on the old facts, shows what today's rules would give, and changes nothing.</p>
+      </div>
+      <div class="feat">
+        <h3>Spreadsheets out</h3>
+        <p>The merit list and the whole ledger export as CSV. The ledger export includes superseded entries, marked — the correction and the thing it corrected are both the record.</p>
+      </div>
+    </div>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre># build it once, then run the binary anywhere
+go build -o scholarship-test-fee-waiver-enrollment .
+./scholarship-test-fee-waiver-enrollment
+
+# or run it straight from the source directory
+go run .
+
+# choose a different port or data file
+./scholarship-test-fee-waiver-enrollment -addr 127.0.0.1:8137 -data ~/scholarship-2027.json
+
+# run the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>.</p>
+    <p>Start under <strong>Test setup</strong>: the centre's name, the paper's sections and their marks, the full course fee, the rank bands and their waivers, and the tie rule. Save it — the tool will refuse the band set and tell you why if it has a gap, an overlap or a waiver over 100 per cent. Then key in candidates and marks, look at <strong>Merit list &amp; waivers</strong>, and enrol from there.</p>
+    <p>The source is at <code>github.com/Sreenivas-Sadhu-Prabhakara/scholarship-test-fee-waiver-enrollment</code>.</p>
+
+    <h2>What it ships no numbers for</h2>
+    <p><strong>No fee, slab, percentage, threshold or deadline is shipped with this tool.</strong> The course fee is yours. The bands are yours. The waiver percentages are yours. The tie rule is yours. The starting configuration carries placeholder band labels and a nought course fee precisely so that nothing in it can be mistaken for a recommendation. There is no statute behind a coaching centre's scholarship slabs, and this tool asserts none.</p>
+
+    <details class="assumptions">
+      <summary>What the tool decides for itself, and why</summary>
+      <p><strong>Rounding: half-up on the waiver.</strong> This tool's own rule, stated in the interface and on every locked fee, and chosen because it rounds in the student's favour. The payable amount is the subtraction, never a second rounding, so the two parts always sum to the full fee.</p>
+      <p><strong>Bands must start at rank 1 and run contiguously.</strong> This tool's own rule. A gap is a set of ranks with no decision, and it is invisible until the day a child lands in it.</p>
+      <p><strong>Candidates still level after every tie-breaker share a rank.</strong> This tool's own rule, with the direction — best rank or worst rank — left to the centre. The alternative is a position decided by the order papers were keyed in, which is not a rule at all.</p>
+      <p><strong>A part-marked paper is not ranked.</strong> This tool's own rule, for the reason above.</p>
+      <p><strong>Waivers are held in basis points.</strong> Hundredths of a per cent, so 37.5 per cent is exact.</p>
+      <p><strong>Enrolment numbers run ENR-0001 upward and roll numbers PREFIX-0001 upward.</strong> This tool's own convention; the prefix is yours.</p>
+    </details>
+
+    <div class="note">
+      <p><strong>This is a centre's own record-keeping tool, not a regulated instrument.</strong> It records what a coaching centre decided and shows the reasoning behind it. It makes nobody eligible, certified or compliant, it files nothing with anybody, and it is not legal, financial or regulatory advice.</p>
+      <p>Coaching centres in some Indian states are subject to registration and fee-disclosure rules that vary by state and change, and the Central Consumer Protection Authority has issued guidelines on advertising by coaching centres covering claims about results and rank. Check your own state's requirements and those guidelines before you publish any rank or result claim. This tool asserts nothing about either.</p>
+      <p>It knows only what you typed in: a candidate you did not add cannot appear, and a mark typed wrongly stays wrong until it is re-keyed.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

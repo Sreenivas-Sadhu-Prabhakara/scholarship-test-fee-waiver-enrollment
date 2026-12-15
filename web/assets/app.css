@@ -1,0 +1,140 @@
+/* Scholarship Test to Fee Waiver & Enrolment Engine — the few components the
+   shared kit does not carry: the band strip, the merit table, the append-only
+   ledger view and the explanation card. Everything is built from the kit's own
+   tokens so light and dark both work without a second set of colours. */
+
+.tabs { margin: 18px 0; }
+.panel { margin-bottom: 22px; }
+.panel h3.sub { margin: 26px 0 6px; font-size: .98rem; }
+.panel > p.hint, .panel p.hint { font-size: .85rem; color: var(--ink-3); max-width: 78ch; margin: 0 0 12px; }
+ul.hint { font-size: .85rem; color: var(--ink-3); max-width: 78ch; }
+
+.flash { font-size: .88rem; border-radius: 8px; padding: 10px 14px; margin: 0 0 16px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); }
+.flash[data-level="bad"] { border-left: 3px solid var(--bad); color: var(--bad); }
+.flash[data-level="ok"] { border-left: 3px solid var(--ok); color: var(--ok); }
+
+.empty { font-size: .9rem; color: var(--ink-3); }
+.btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+.btn:disabled:hover { filter: none; }
+a.btn { display: inline-block; text-decoration: none; }
+a.btn:hover { text-decoration: none; }
+
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 700px) { .row3, .row2 { grid-template-columns: 1fr; } }
+
+/* the problems card — never a blank panel that could mean nobody looked */
+.problems { border-left: 3px solid var(--warn); margin-bottom: 20px; }
+.problem-list { list-style: none; padding: 0; margin: 0; }
+.problem-list li { font-size: .88rem; color: var(--ink-2); padding: 9px 0; border-top: 1px solid var(--line); }
+.problem-list li:first-child { border-top: none; }
+
+/* band strip */
+.counts { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 16px; }
+.counts .c { flex: 1 1 128px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface-2); padding: 10px 12px; border-left: 3px solid var(--tool); }
+.counts .c .n { font-size: 1.4rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.counts .c .l { font-size: .72rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+.counts .c .s { font-size: .76rem; color: var(--ink-3); font-family: var(--mono); }
+.counts .c.bad { border-left-color: var(--bad); }
+.counts .c.bad .n { color: var(--bad); }
+.counts .c.grey { border-left-color: var(--line-2); }
+
+/* chips */
+.chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono);
+  font-size: .72rem; padding: 3px 8px; border-radius: 6px; white-space: nowrap;
+  border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-2); }
+.chip.tool { color: var(--tool-text); border-color: color-mix(in srgb, var(--tool) 40%, var(--line)); }
+.chip.bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); }
+.chip.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
+.chip.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); }
+
+/* tables */
+.tablewrap { overflow-x: auto; }
+table.merit, table.board { min-width: 760px; }
+table.merit td.mono, table.board td.mono { font-family: var(--mono); font-size: .8rem; }
+table.merit td .sub2, table.board td .sub2 { display: block; font-size: .76rem; color: var(--ink-3); }
+table.merit tr.shared td { background: color-mix(in srgb, var(--tool) 6%, transparent); }
+table.merit tr.nodecision td { background: color-mix(in srgb, var(--bad) 7%, transparent); }
+table.merit td.acts, table.board td.acts { white-space: nowrap; }
+table.merit button, table.board button { font: inherit; font-size: .76rem; cursor: pointer; padding: 4px 9px;
+  border-radius: 7px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); }
+table.merit button:hover, table.board button:hover { color: var(--ink); border-color: var(--ink-3); }
+table.board button.danger:hover { color: var(--bad); border-color: var(--bad); }
+
+/* editable rows in the rulebook (sections, bands, tie-breakers) */
+.editrow { display: grid; gap: 10px; align-items: end; margin: 0 0 10px;
+  grid-template-columns: 1.4fr .6fr .6fr .8fr auto; }
+.editrow.sectionrow { grid-template-columns: 1.6fr .8fr auto; }
+.editrow.tierow { grid-template-columns: 1.6fr 1.2fr auto; }
+.editrow .field { margin: 0; }
+.editrow .drop { font: inherit; font-size: .82rem; cursor: pointer; padding: 10px 12px; border-radius: 9px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); }
+.editrow .drop:hover { color: var(--bad); border-color: var(--bad); }
+@media (max-width: 700px) { .editrow, .editrow.sectionrow, .editrow.tierow { grid-template-columns: 1fr 1fr; } }
+
+/* mark entry */
+.markrow { display: grid; grid-template-columns: 1.4fr .8fr .8fr; gap: 10px; align-items: end; margin: 0 0 10px; }
+.markrow .field { margin: 0; }
+@media (max-width: 700px) { .markrow { grid-template-columns: 1fr 1fr; } }
+
+/* the ledger */
+.enrolment { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+  padding: 16px 18px; margin: 12px 0; border-left: 3px solid var(--tool); }
+.enrolment.withdrawn { border-left-color: var(--line-2); }
+.enrolment.flagged { border-left-color: var(--warn); }
+.enrolment .head { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.enrolment .head .who { font-weight: 700; }
+.enrolment .money { display: flex; gap: 18px; flex-wrap: wrap; margin: 10px 0 0; }
+.enrolment .money div { font-size: .8rem; color: var(--ink-3); }
+.enrolment .money div b { display: block; font-size: 1.05rem; color: var(--ink); font-weight: 700;
+  font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.enrolment .money div.owing b { color: var(--warn); }
+.enrolment .money div.clear b { color: var(--ok); }
+.trail { list-style: none; padding: 0; margin: 12px 0 0; font-size: .82rem; }
+.trail li { padding: 7px 0; border-top: 1px solid var(--line); color: var(--ink-2); display: flex; gap: 10px; flex-wrap: wrap; }
+.trail li.superseded { color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--line-2); }
+.trail li .seq { font-family: var(--mono); font-size: .74rem; color: var(--ink-3); }
+.trail li .why { width: 100%; font-size: .78rem; color: var(--ink-3); }
+.divergence { list-style: none; padding: 0; margin: 10px 0 0; font-size: .82rem; }
+.divergence li { padding: 7px 10px; margin: 6px 0; border-radius: 7px; color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warn) 30%, var(--line)); }
+
+/* the explanation card */
+.explain { border-radius: var(--radius); border: 1px solid color-mix(in srgb, var(--tool) 30%, var(--line));
+  background: color-mix(in srgb, var(--tool) 6%, var(--surface)); padding: 20px 22px; margin: 4px 0 16px; }
+.explain .k { font-size: .76rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .05em; }
+.explain .v { font-size: 1.9rem; font-weight: 800; letter-spacing: -.02em; color: var(--tool-text);
+  font-variant-numeric: tabular-nums; margin: 2px 0 2px; line-height: 1.1; }
+.explain .sub { font-size: .9rem; color: var(--ink-2); }
+.explain.nodecision { border-color: color-mix(in srgb, var(--bad) 45%, var(--line));
+  background: color-mix(in srgb, var(--bad) 8%, var(--surface)); }
+.explain.nodecision .v { color: var(--bad); font-size: 1.2rem; }
+.basis { list-style: none; padding: 0; margin: 16px 0 0; }
+.basis li { font-size: .88rem; color: var(--ink-2); padding: 9px 0; border-top: 1px solid var(--line); }
+.locked { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2);
+  padding: 14px 16px; margin: 14px 0 0; }
+.locked h4 { margin: 0 0 6px; font-size: .92rem; }
+.locked p { margin: 0; font-size: .85rem; color: var(--ink-2); }
+
+/* tie groups */
+.tiegroup { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2);
+  padding: 12px 14px; margin: 10px 0; }
+.tiegroup h4 { margin: 0 0 6px; font-size: .9rem; }
+.tiegroup ul { margin: 6px 0 0; padding-left: 18px; font-size: .84rem; color: var(--ink-2); }
+
+@media print {
+  .tabs, .btnrow, .problems, form { display: none; }
+}
+
+/* the small forms that appear on demand for a correction or a withdrawal */
+.inline-form { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2);
+  padding: 14px 16px; margin: 10px 0 0; }
+.inline-form .field { margin: 0 0 10px; }
+.inline-form .btnrow { margin-top: 6px; }
+.trail .inline-form { width: 100%; }
+
+/* On a phone the brand, the file name and the theme button do not all fit:
+   the file name is in the Data & privacy panel in full, so it goes first. */
+@media (max-width: 620px) { #data-file { display: none; } }

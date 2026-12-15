@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Scholarship Test to Fee Waiver &amp; Enrolment Engine · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Scholarship Test &amp; Fee Waiver <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your register is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Test-prep coaching · India</p>
+    <h1>Scholarship test to fee waiver and enrolment</h1>
+    <p class="lede">Configure the paper and the rank bands, key in the marks, rank the candidates under a tie rule written down <em>before</em> the test, assign each band's waiver, and convert a scorer into an enrolment with the agreed fee locked onto the record. A fee a family has agreed to never moves again, whatever you change afterwards.</p>
+    <div class="who">
+      <span class="pill">Coaching centres running acquisition tests</span>
+      <span class="pill reg">Fee locked at enrolment, never recomputed</span>
+      <span class="pill">Runs on your machine · nothing leaves it</span>
+    </div>
+  </section>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="results" aria-pressed="true">Merit list &amp; waivers</button>
+    <button type="button" data-tab="candidates" aria-pressed="false">Candidates &amp; marks</button>
+    <button type="button" data-tab="setup" aria-pressed="false">Test setup</button>
+    <button type="button" data-tab="enrol" aria-pressed="false">Enrolments &amp; fees</button>
+    <button type="button" data-tab="explain" aria-pressed="false">Why this fee</button>
+    <button type="button" data-tab="data" aria-pressed="false">Data &amp; privacy</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <section class="card problems" id="problems-card" hidden>
+    <h2>Things to look at</h2>
+    <ul class="problem-list" id="problem-list"></ul>
+  </section>
+
+  <!-- ───────── merit list and waivers ───────── -->
+  <section class="card panel" id="panel-results">
+    <h2>Merit list and waiver decisions</h2>
+    <p class="hint" id="tie-rule-line"></p>
+
+    <div class="counts" id="band-counts"></div>
+
+    <div class="btnrow">
+      <button class="btn ghost" type="button" id="toggle-names" aria-pressed="false">Show names</button>
+      <a class="btn ghost" id="download-merit" href="api/merit.csv" download>Download merit list (roll numbers only)</a>
+      <button class="btn ghost" type="button" id="download-merit-names">Download with names</button>
+    </div>
+    <p class="note" id="names-note">Names are hidden by default. A merit list is the one sheet in a coaching centre most likely to be photographed and forwarded, and these are children's marks. Turn names on only when you need them, and prefer the roll-number sheet for anything that leaves the office.</p>
+
+    <div class="tablewrap">
+      <table class="breakdown merit" id="merit-table">
+        <thead>
+          <tr>
+            <th class="num">Rank</th><th>Roll</th><th class="namecol" hidden>Name</th>
+            <th class="num">Score</th><th>Band</th><th class="num">Waiver</th>
+            <th class="num">Payable</th><th>Tie</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="merit-rows"></tbody>
+      </table>
+    </div>
+    <p class="empty" id="merit-empty" hidden>No candidate has a fully marked paper yet, so there is no merit list. That is an empty list, not a clean one.</p>
+
+    <h3 class="sub">Ties and how they were resolved</h3>
+    <div id="tie-groups"></div>
+
+    <h3 class="sub">Kept off the merit list</h3>
+    <div id="off-list"></div>
+  </section>
+
+  <!-- ───────── candidates ───────── -->
+  <section class="card panel" id="panel-candidates" hidden>
+    <h2>Candidates and marks</h2>
+    <p class="hint">Marks are keyed in per section. A paper with any section still blank is <strong>not ranked</strong> — a partial total would rank below where it belongs and quietly cost the child a band.</p>
+
+    <form id="candidate-form" autocomplete="off">
+      <input type="hidden" id="c-id">
+      <div class="row3">
+        <div class="field">
+          <label for="c-name">Candidate's name <span class="hint">stays on this machine</span></label>
+          <input type="text" id="c-name" required>
+        </div>
+        <div class="field">
+          <label for="c-guardian">Parent or guardian</label>
+          <input type="text" id="c-guardian">
+        </div>
+        <div class="field">
+          <label for="c-contact">Contact number</label>
+          <input type="text" id="c-contact">
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label for="c-grade">Class or grade</label>
+          <input type="text" id="c-grade">
+        </div>
+        <div class="field">
+          <label for="c-born">Date of birth <span class="hint">only if the tie rule uses age</span></label>
+          <div class="inp"><input type="date" id="c-born"></div>
+        </div>
+        <div class="field">
+          <label for="c-handed">Handed in after <span class="hint">minutes; only if the tie rule uses it</span></label>
+          <input type="number" id="c-handed" min="0" step="1">
+        </div>
+      </div>
+      <div class="field">
+        <label><input type="checkbox" id="c-absent"> Did not sit the paper</label>
+      </div>
+      <div id="c-marks"></div>
+      <div class="field">
+        <label for="c-note">Note</label>
+        <input type="text" id="c-note">
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="c-save">Save candidate</button>
+        <button class="btn ghost" type="button" id="c-reset">Clear the form</button>
+      </div>
+    </form>
+
+    <h3 class="sub">On the register</h3>
+    <div class="tablewrap">
+      <table class="breakdown board" id="candidate-table">
+        <thead>
+          <tr><th>Roll</th><th class="namecol" hidden>Name</th><th>Class</th><th>Marks</th><th class="num">Total</th><th>State</th><th></th></tr>
+        </thead>
+        <tbody id="candidate-rows"></tbody>
+      </table>
+    </div>
+    <p class="empty" id="candidates-empty" hidden>No candidates yet.</p>
+  </section>
+
+  <!-- ───────── test setup ───────── -->
+  <section class="card panel" id="panel-setup" hidden>
+    <h2>The test's rulebook</h2>
+    <p class="hint">Everything here decides a fee, so everything here is checked before it is saved. Overlapping bands, a gap between bands, a band covering rank 0, a waiver over 100% — each is refused with a reason rather than quietly applied to a child's fee.</p>
+
+    <form id="test-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="centre-name">Coaching centre</label>
+          <input type="text" id="centre-name">
+        </div>
+        <div class="field">
+          <label for="centre-branch">Branch</label>
+          <input type="text" id="centre-branch">
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="t-name">Test name</label>
+          <input type="text" id="t-name" required>
+        </div>
+        <div class="field">
+          <label for="t-held">Held on</label>
+          <div class="inp"><input type="date" id="t-held"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="t-course">Course the waiver applies to</label>
+          <input type="text" id="t-course">
+        </div>
+        <div class="field">
+          <label for="t-fee">Full course fee <span class="hint">rupees; the waiver is a percentage of this</span></label>
+          <div class="inp has-pre"><span class="pre">₹</span><input type="text" id="t-fee" inputmode="decimal"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="t-feenote">Note about the fee <span class="hint">what it covers, instalments, what is excluded</span></label>
+        <input type="text" id="t-feenote">
+      </div>
+
+      <h3 class="sub">Sections of the paper</h3>
+      <div id="section-rows"></div>
+      <div class="btnrow">
+        <button class="btn ghost" type="button" id="add-section">Add a section</button>
+      </div>
+
+      <h3 class="sub">Rank bands and their waivers</h3>
+      <p class="hint">Bands run from rank 1 upwards with no gaps and no overlaps. A candidate ranked past the last band matches <strong>no band</strong> and is reported as needing a decision — never given a nought-per-cent waiver by default. If everybody past rank 100 should pay the full fee, say so with a band at 0%.</p>
+      <div id="band-rows"></div>
+      <div class="btnrow">
+        <button class="btn ghost" type="button" id="add-band">Add a band</button>
+      </div>
+
+      <h3 class="sub">The tie rule</h3>
+      <p class="hint">Two candidates on the same total are certain in a test of any size, and some of those ties will straddle a band boundary. This is the rule that decides them — publish it before the test, not after.</p>
+      <div id="tie-rows"></div>
+      <div class="btnrow">
+        <button class="btn ghost" type="button" id="add-tie">Add a tie-breaker</button>
+      </div>
+      <div class="field">
+        <label for="t-residual">Candidates still level after every tie-breaker</label>
+        <select id="t-residual">
+          <option value="share-best-rank">share the highest rank the group could take — a boundary tie goes to the higher band</option>
+          <option value="share-worst-rank">share the lowest rank the group could take — a boundary tie goes to the lower band</option>
+        </select>
+      </div>
+      <p class="hint" id="tie-rule-preview"></p>
+
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save the rulebook</button>
+      </div>
+    </form>
+    <p class="note" id="config-version-note"></p>
+  </section>
+
+  <!-- ───────── enrolments ───────── -->
+  <section class="card panel" id="panel-enrol" hidden>
+    <h2>Enrolments and fees</h2>
+    <p class="hint">This register is append-only. There is no edit and no delete: a mistake is corrected by a new entry that names the one it supersedes and says why, and both stay here. What is owed is worked out from the entries every time it is read, never stored.</p>
+
+    <div class="counts" id="fee-totals"></div>
+
+    <form id="enrol-form" autocomplete="off">
+      <div class="row3">
+        <div class="field">
+          <label for="e-candidate">Convert a scorer into an enrolment</label>
+          <select id="e-candidate"></select>
+        </div>
+        <div class="field">
+          <label for="e-date">Enrolled on <span class="hint">the day it happened</span></label>
+          <div class="inp"><input type="date" id="e-date"></div>
+        </div>
+        <div class="field">
+          <label for="e-by">Recorded by</label>
+          <input type="text" id="e-by">
+        </div>
+      </div>
+      <div id="enrol-preview"></div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Enrol and lock the fee</button>
+      </div>
+    </form>
+
+    <h3 class="sub">On the register</h3>
+    <div id="enrolment-list"></div>
+    <p class="empty" id="enrolments-empty" hidden>Nobody has been enrolled yet.</p>
+
+    <div class="btnrow">
+      <a class="btn ghost" href="api/ledger.csv" download>Download the ledger (every entry, superseded ones included)</a>
+    </div>
+  </section>
+
+  <!-- ───────── why this fee ───────── -->
+  <section class="card panel" id="panel-explain" hidden>
+    <h2>Why this fee</h2>
+    <p class="hint">The sheet a family gets. Score, rank, the tie rule, the band the rank fell in, and the arithmetic from the full fee down to the amount payable — so a parent can check it rather than take it on trust.</p>
+    <div class="field">
+      <label for="x-candidate">Candidate</label>
+      <select id="x-candidate"></select>
+    </div>
+    <div id="explain-out"></div>
+  </section>
+
+  <!-- ───────── data and privacy ───────── -->
+  <section class="card panel" id="panel-data" hidden>
+    <h2>Data and privacy</h2>
+    <p>Everything this tool holds is in one file on this machine:</p>
+    <pre id="data-path"></pre>
+    <p class="hint">It holds the names, classes, dates of birth, guardians' contact numbers and marks of children, and the fees agreed with their families. It is written with owner-only permissions (0600), and it is written atomically — to a temporary file beside it, then renamed — so an interrupted write cannot corrupt what you already had. Back it up by copying that one file; anyone who can read the file can read everything in it.</p>
+    <p class="hint"><strong>Nothing leaves this machine.</strong> The interface is embedded in the binary, the tool binds to the loopback address, and it makes no outbound network call of any kind — no account, no telemetry, no analytics, no update check, no third-party script or font.</p>
+
+    <h3 class="sub">Names in lists and exports</h3>
+    <div class="field">
+      <label><input type="checkbox" id="publish-names"> Show candidates' names in lists and exports</label>
+      <span class="hint">Off by default. With it off, every list, merit sheet and explanation carries roll numbers only.</span>
+    </div>
+
+    <h3 class="sub">The roll-number prefix</h3>
+    <div class="field">
+      <label for="roll-prefix">Prefix <span class="hint">roll numbers are issued as PREFIX-0001</span></label>
+      <input type="text" id="roll-prefix">
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="save-centre">Save</button>
+    </div>
+
+    <h3 class="sub">What this tool does not do</h3>
+    <ul class="hint">
+      <li>It does not send a message to anybody. There is no SMS, no WhatsApp and no email in it.</li>
+      <li>It does not set a paper, mark a paper, or hold a question bank. Marks are keyed in from your own marked papers or OMR sheets.</li>
+      <li>It does not decide what a waiver <em>should</em> be. The bands, the percentages and the tie rule are the centre's own, written down and checked for contradictions.</li>
+      <li>It does not make anybody eligible for anything. It records what the centre decided and shows the reasoning.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

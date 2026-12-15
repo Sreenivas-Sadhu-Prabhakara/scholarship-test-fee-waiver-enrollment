@@ -1,0 +1,21 @@
+# the built binary
+/scholarship-test-fee-waiver-enrollment
+/scholarship-test-fee-waiver-enrollment.exe
+
+# the register — these are children's names, marks and a family's fee.
+# Never commit them.
+*-data.json
+*-data.json.tmp-*
+merit-list.csv
+merit-list-with-names.csv
+fee-ledger.csv
+
+# working directory for local test runs
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
